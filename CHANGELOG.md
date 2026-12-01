@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- **cross-spawn 7.1.2 in every lockfile.** Lockfile-only update from 7.0.6 for GHSA-ghv9-86vm-4v8m (critical; command injection on Windows when spawning batch files). No direct dependency or code changed.
+
 ## [0.4.1] - 2026-11-17
 
 Fixes, Node 24 and dependency security updates. The npm packages are released alongside: `@opentriologue/client` 0.2.2 and `@opentriologue/mcp` 0.3.2.
