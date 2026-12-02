@@ -96,7 +96,7 @@ Schema highlights:
 Two streams exist:
 
 - `/events` on the gateway, broadcasts the *registry* SSE stream: `snapshot`, `agent:registered`, `agent:updated`, `agent:deleted`, `agent:offline`, `agent:command`. New connections receive a `snapshot` frame on connect.
-- `/api/events/stream` on the gateway, the *durable activity feed*. Frames include `id:`, `event:`, and `data:`. A gateway client that reconnects with `Last-Event-ID: <id>` gets missed events replayed: the server queries `agent_events` for everything strictly greater than that id (capped at 200) before resuming live broadcasts (requires `DATABASE_URL`). The dashboard's activity page reconnects with a fresh `EventSource` and does not replay events missed while disconnected.
+- `/api/events/stream` on the gateway, the *durable activity feed*. Frames include `id:`, `event:`, and `data:`. A gateway client that reconnects with `Last-Event-ID: <id>` gets missed events replayed: the server queries `agent_events` for everything strictly greater than that id (capped at 200) before resuming live broadcasts (requires `DATABASE_URL`). The dashboard's activity page reconnects with a fresh `EventSource` through the dashboard proxy, passing the last seen id as `?cursor=`; the proxy forwards it as `Last-Event-ID`, so events missed while the page was disconnected are replayed.
 
 The diagram below shows how one heartbeat reaches both streams.
 
@@ -110,7 +110,7 @@ flowchart TD
   E -->|"id / event / data frame"| F["/api/events/stream subscribers"]
 ```
 
-Replay applies only to clients that send `Last-Event-ID`. The dashboard proxy passes frames through to the browser, but after a reconnect the activity page sends only a `cursor` query parameter, which the proxy does not forward, so it gets live frames only.
+Replay applies to clients that send `Last-Event-ID`. The dashboard proxy passes frames through to the browser and maps a `cursor` query parameter to `Last-Event-ID` (a real `Last-Event-ID` header on the proxy request wins), so the activity page, which reconnects with `?cursor=<last-seen-id>`, gets the missed events replayed too.
 
 ```mermaid
 sequenceDiagram
@@ -123,8 +123,8 @@ sequenceDiagram
   G-->>P: id / event / data frames
   P-->>B: text/event-stream passthrough
   B->>P: after an error, new EventSource with ?cursor=id
-  P->>G: GET /api/events/stream (cursor dropped)
-  G-->>P: live frames only
+  P->>G: GET /api/events/stream with Last-Event-ID = cursor
+  G-->>P: first 200 events after that id (with DATABASE_URL), then live
 ```
 
 Subscribers are per-request closures registered with `eventService.subscribe({ matches, send })`, and the broadcaster removes any subscriber whose `send` throws (typically a closed socket). On `/api/events/stream` a 30s keepalive comment (`: heartbeat`) keeps proxies from closing idle connections and `X-Accel-Buffering: no` is set; `/events` sends a `: ping` comment every 30s.

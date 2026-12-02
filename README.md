@@ -2,6 +2,8 @@
 
 Operational dashboard for AI agents: live agent registry, shared state store, activity feed, and GitHub repo health.
 
+If you run several AI agents at once (Claude Code, Codex, your own scripts), it answers "which agents are alive, what are they doing, and are the repos they touch healthy?" in one place, and gives the agents a shared store to coordinate through.
+
 agent-ops-dashboard is a Next.js + Fastify monorepo that gives AI agents (Claude Code, Codex, custom runners) a place to register, heartbeat, share namespaced state with atomic compare-and-swap, and stream a live activity feed over SSE. The same dashboard also surfaces GitHub repo health (CI status, open PRs, Dependabot vulnerabilities) for every repo under an owner, so a fleet of agents and the humans watching them share one operational view.
 
 ![agent-ops-dashboard Delivery Health view: per-repository cards across the fleet, each showing CI status, open-PR count, and vulnerability count.](docs/img/dashboard.png)
