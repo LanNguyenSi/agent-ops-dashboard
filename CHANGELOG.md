@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Security
 
 - **cross-spawn 7.1.2 in every lockfile.** Lockfile-only update from 7.0.6 for GHSA-ghv9-86vm-4v8m (critical; command injection on Windows when spawning batch files). No direct dependency or code changed.
+- **minimatch 11.0.10.** Lockfile-only update of the four dev-only `minimatch` 11.0.8/11.0.9 records (dashboard and gateway ESLint, `@eslint/config-array`, `@typescript-eslint/typescript-estree`) for GHSA-3924-r96c-gp9w (low; a `__proto__` key bypasses the cache-key weighting of the shared matcher cache). No direct dependency or code changed.
 
 ### Documentation
 
