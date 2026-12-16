@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **minimatch 11.0.10.** Lockfile-only update of the four dev-only `minimatch` 11.0.8/11.0.9 records (dashboard and gateway ESLint, `@eslint/config-array`, `@typescript-eslint/typescript-estree`) for GHSA-3924-r96c-gp9w (low; a `__proto__` key bypasses the cache-key weighting of the shared matcher cache). No direct dependency or code changed.
 - **minimatch 11.0.12, again.** The npm non-major update (#139) put the four dev-only `minimatch` records back on 11.0.9 one day after the fix above; lockfile-only update to 11.0.12 for GHSA-3924-r96c-gp9w. No direct dependency or code changed.
 - **No new advisory per pull request.** A new `audit-diff.yml` workflow calls the agent-dx reusable `audit-diff` workflow at a pinned commit on pull requests that touch a `package.json` or lockfile. It fails when the head adds an npm advisory the base branch does not have, at any severity; the existing `Audit` gate still fails only on high and critical. It would have stopped #139, which put `minimatch` back on 11.0.9 (low).
+- **semver 7.8.6 and 6.3.2 in the lockfile.** Lockfile-only update of 4 vulnerable records for GHSA-rfgr-cjwv-66j6 (moderate; quadratic CPU use when parsing a crafted version range). No source or dependency-range changes.
 
 ### Documentation
 
